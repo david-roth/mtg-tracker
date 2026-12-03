@@ -632,12 +632,30 @@
     lbFoil.hidden = !canF(c);
     syncLightboxButtons();
     updateLbNav();
+    preloadNeighbors();
     lightbox.hidden = false;
   }
 
   // index of the open card within the currently displayed list
   function lbIndex() {
     return shownList.findIndex((x) => x.id === lightboxId);
+  }
+
+  // warm the browser cache for the adjacent cards' full images
+  const _preloaded = new Set();
+  function preloadNeighbors() {
+    const i = lbIndex();
+    if (i === -1) return;
+    [i - 1, i + 1].forEach((j) => {
+      if (j < 0 || j >= shownList.length) return;
+      const nc = shownList[j];
+      const src = nc && (nc.normal || nc.small);
+      if (src && !_preloaded.has(src)) {
+        _preloaded.add(src);
+        const im = new Image();
+        im.src = src;
+      }
+    });
   }
   function updateLbNav() {
     const i = lbIndex();

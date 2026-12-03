@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Set Tracker</title>
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 <header class="topbar">
@@ -84,7 +84,7 @@
 <div id="empty" class="empty-state" hidden>No cards match these filters.</div>
 
 <div id="lightbox" class="lightbox" hidden>
-  <button id="lbPrev" class="lb-nav lb-prev" aria-label="Previous card" title="Previous (←)">‹</button>
+  <button id="lbPrev" class="lb-nav lb-prev" aria-label="Previous card" title="Previous (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="lightbox-inner">
     <img id="lightboxImg" alt="">
     <div class="lightbox-info">
@@ -98,12 +98,12 @@
       <p class="lb-pos" id="lbPos"></p>
     </div>
   </div>
-  <button id="lbNext" class="lb-nav lb-next" aria-label="Next card" title="Next (→)">›</button>
+  <button id="lbNext" class="lb-nav lb-next" aria-label="Next card" title="Next (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="mtg.js?v=3"></script>
-<script src="app.js?v=multi6"></script>
+<script src="app.js?v=multi7"></script>
 </body>
 </html>
