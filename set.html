@@ -84,6 +84,7 @@
 <div id="empty" class="empty-state" hidden>No cards match these filters.</div>
 
 <div id="lightbox" class="lightbox" hidden>
+  <button id="lbPrev" class="lb-nav lb-prev" aria-label="Previous card" title="Previous (←)">‹</button>
   <div class="lightbox-inner">
     <img id="lightboxImg" alt="">
     <div class="lightbox-info">
@@ -94,8 +95,10 @@
         <button id="lbNonfoil" class="own-btn finish-btn nf"></button>
         <button id="lbFoil" class="own-btn finish-btn foil"></button>
       </div>
+      <p class="lb-pos" id="lbPos"></p>
     </div>
   </div>
+  <button id="lbNext" class="lb-nav lb-next" aria-label="Next card" title="Next (→)">›</button>
 </div>
 
 <script src="config.js"></script>

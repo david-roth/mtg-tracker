@@ -207,6 +207,15 @@ body{
 .lightbox-info{max-width:300px}
 .lightbox-info h2{margin:0 0 10px;color:var(--gold-bright);font-size:22px}
 .lightbox-info p{margin:6px 0;color:var(--muted);font-size:14px}
+.lb-pos{font-size:12px;color:var(--muted);text-align:center;margin-top:14px !important}
+.lb-nav{
+  flex:none;width:52px;height:52px;border-radius:50%;
+  background:rgba(20,24,31,.9);border:1px solid var(--line);color:var(--text);
+  font-size:30px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .12s;
+}
+.lb-nav:hover{border-color:var(--gold);color:var(--gold-bright)}
+@media (max-width:640px){ .lb-nav{width:40px;height:40px;font-size:24px} }
 .own-btn{
   margin-top:16px;padding:11px 20px;border-radius:9px;border:none;cursor:pointer;
   font-size:15px;font-weight:600;width:100%;

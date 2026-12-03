@@ -19,6 +19,8 @@
   let CARDS = [];
   let META = { code: CODE, name: CODE.toUpperCase(), released: null };
   let TOTAL_VALUE = 0;
+  let shownList = [];     // current filtered/sorted list (for detail prev/next)
+  let renderToken = 0;    // cancels an in-flight progressive render
 
   const statusEl = document.getElementById("status");
 
@@ -441,40 +443,61 @@
     return wrap;
   }
 
+  function makeCardEl(c) {
+    const el = document.createElement("div");
+    el.className = cardClasses(c);
+    el.dataset.id = c.id;
+
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.src = c.small || "";
+    img.alt = c.name;
+    el.appendChild(img);
+
+    const num = document.createElement("span");
+    num.className = "num-badge";
+    num.textContent = "#" + c.num;
+    el.appendChild(num);
+
+    const dot = document.createElement("span");
+    dot.className = "rarity-dot " + c.rarity;
+    dot.title = c.rarity;
+    el.appendChild(dot);
+
+    el.appendChild(finishToggles(c));
+    return el;
+  }
+
+  function appendRange(list, start, end) {
+    const frag = document.createDocumentFragment();
+    for (let k = start; k < end; k++) frag.appendChild(makeCardEl(list[k]));
+    grid.appendChild(frag);
+  }
+
+  // progressive render: paint the first batch immediately, stream the rest in
+  // chunks across animation frames so a big set is interactive right away.
   function render() {
     const list = currentList();
+    shownList = list;
     grid.innerHTML = "";
     emptyEl.hidden = list.length !== 0;
-
-    const frag = document.createDocumentFragment();
-    for (const c of list) {
-      const el = document.createElement("div");
-      el.className = cardClasses(c);
-      el.dataset.id = c.id;
-
-      const img = document.createElement("img");
-      img.loading = "lazy";
-      img.src = c.small || "";
-      img.alt = c.name;
-      el.appendChild(img);
-
-      const num = document.createElement("span");
-      num.className = "num-badge";
-      num.textContent = "#" + c.num;
-      el.appendChild(num);
-
-      const dot = document.createElement("span");
-      dot.className = "rarity-dot " + c.rarity;
-      dot.title = c.rarity;
-      el.appendChild(dot);
-
-      el.appendChild(finishToggles(c));
-      frag.appendChild(el);
-    }
-    grid.appendChild(frag);
-
     resultCount.textContent = list.length + (list.length === 1 ? " card" : " cards") + " shown";
     updateProgress();
+
+    const token = ++renderToken;
+    const FIRST = 50, CHUNK = 100;
+    appendRange(list, 0, Math.min(FIRST, list.length));
+    if (list.length > FIRST) {
+      let i = FIRST;
+      const step = () => {
+        if (token !== renderToken) return; // superseded by a newer render
+        const end = Math.min(i + CHUNK, list.length);
+        appendRange(list, i, end);
+        i = end;
+        if (i < list.length) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
   }
 
   function updateProgress() {
@@ -591,6 +614,9 @@
   const lbImg = document.getElementById("lightboxImg");
   const lbNonfoil = document.getElementById("lbNonfoil");
   const lbFoil = document.getElementById("lbFoil");
+  const lbPrev = document.getElementById("lbPrev");
+  const lbNext = document.getElementById("lbNext");
+  const lbPos = document.getElementById("lbPos");
   let lightboxId = null;
 
   function openLightbox(id) {
@@ -605,14 +631,38 @@
     lbNonfoil.hidden = !canN(c);
     lbFoil.hidden = !canF(c);
     syncLightboxButtons();
+    updateLbNav();
     lightbox.hidden = false;
   }
+
+  // index of the open card within the currently displayed list
+  function lbIndex() {
+    return shownList.findIndex((x) => x.id === lightboxId);
+  }
+  function updateLbNav() {
+    const i = lbIndex();
+    const n = shownList.length;
+    const has = i !== -1 && n > 1;
+    lbPrev.style.visibility = has && i > 0 ? "visible" : "hidden";
+    lbNext.style.visibility = has && i < n - 1 ? "visible" : "hidden";
+    lbPos.textContent = i !== -1 && n ? i + 1 + " of " + n : "";
+  }
+  function navLightbox(delta) {
+    const i = lbIndex();
+    if (i === -1) return;
+    const j = i + delta;
+    if (j < 0 || j >= shownList.length) return;
+    openLightbox(shownList[j].id);
+  }
+  lbPrev.addEventListener("click", (e) => { e.stopPropagation(); navLightbox(-1); });
+  lbNext.addEventListener("click", (e) => { e.stopPropagation(); navLightbox(1); });
   function syncLightboxButtons() {
     const n = hasN(lightboxId), f = hasF(lightboxId);
     lbNonfoil.textContent = n ? "✓ Non-foil owned" : "＋ Non-foil";
     lbNonfoil.className = "own-btn finish-btn nf" + (n ? " on" : "");
     lbFoil.textContent = f ? "✦ Foil owned" : "＋ Foil";
     lbFoil.className = "own-btn finish-btn foil" + (f ? " on" : "");
+    updateLbNav();
   }
   lbNonfoil.addEventListener("click", () => toggle(lightboxId, "n"));
   lbFoil.addEventListener("click", () => toggle(lightboxId, "f"));
@@ -624,7 +674,10 @@
     lightboxId = null;
   }
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !lightbox.hidden) closeLightbox();
+    if (lightbox.hidden) return;
+    if (e.key === "Escape") closeLightbox();
+    else if (e.key === "ArrowLeft") navLightbox(-1);
+    else if (e.key === "ArrowRight") navLightbox(1);
   });
 
   function cap(s) {
